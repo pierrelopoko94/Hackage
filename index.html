@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LPHash | Secure Digital Imprints</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #05080a;
+            --card-bg: rgba(15, 25, 35, 0.7);
+            --neon-green: #00ff88;
+            --neon-blue: #00d4ff;
+            --text-white: #e0f2f1;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            font-family: 'JetBrains Mono', monospace;
+            overflow-x: hidden;
+            background: radial-gradient(circle at center, #0a192f 0%, #05080a 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Particles container (CSS only for subtle effect) */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 212, 255, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(0, 255, 136, 0.03) 0%, transparent 50%);
+        }
+
+        /* --- Layout --- */
+        .container {
+            max-width: 900px;
+            margin: 120px auto 50px;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* --- TopBar --- */
+        .topbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 70px;
+            background: rgba(5, 8, 10, 0.8);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 50px;
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1000;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .version-badge {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--neon-blue);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--neon-blue);
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        .highlight {
+            color: var(--neon-green);
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+
+        /* --- Main Card --- */
+        .generator-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .generator-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.1);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: var(--neon-blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-white);
+            padding: 15px;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            transition: 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .char-counter {
+            text-align: right;
+            font-size: 0.8rem;
+            margin-top: 8px;
+            color: #888;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: var(--neon-green);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            background: #00cc6e;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+        }
+
+        .btn-secondary:hover {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary:active {
+            transform: translateY(0);
+        }
+
+        /* --- Result Zone --- */
+        .result-zone {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 25px;
+            border-radius: 12px;
+            position: relative;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            overflow: hidden;
+        }
+
+        .result-label {
+            font-size: 0.8rem;
+            color: var(--neon-green);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hash-display {
+            word-break: break-all;
+            font-size: 1.3rem;
+            color: var(--text-white);
+            min-height: 1.5em;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        /* --- History --- */
+        .history-section {
+            margin-top: 50px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 10px;
+        }
+
+        .history-header h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--neon-blue);
+        }
+
+        .btn-sm {
+            background: transparent;
+            border: 1px solid #ff4444;
+            color: #ff4444;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+
+        .btn-sm:hover {
+            background: rgba(255, 68, 68, 0.1);
+            box-shadow: 0 0 10px rgba(255, 68, 68, 0.3);
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .history-item {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid var(--neon-blue);
+            transition: background 0.3s;
+            word-break: break-all;
+        }
+
+        .history-item:hover {
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .history-item span {
+            flex: 1;
+            margin-right: 15px;
+        }
+
+        /* --- Utilities --- */
+        .neon-text-blue { color: var(--neon-blue); text-shadow: 0 0 5px rgba(0, 212, 255, 0.5); }
+        .neon-text-green { color: var(--neon-green); text-shadow: 0 0 5px rgba(0, 255, 136, 0.5); }
+
+        .toast {
+            position: fixed;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--neon-blue);
+            color: #000;
+            padding: 15px 30px;
+            border-radius: 8px;
+            transition: bottom 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            z-index: 2000;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .toast.show { bottom: 40px; }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            font-size: 0.9rem;
+            color: #666;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* --- Loader --- */
+        .loader {
+            width: 100%;
+            height: 3px;
+            background: var(--neon-green);
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.1s linear;
+        }
+
+        .loading .loader {
+            animation: loadingAnim 0.3s ease-out forwards;
+        }
+
+        @keyframes loadingAnim {
+            0% { transform: scaleX(0); opacity: 1; }
+            50% { transform: scaleX(0.5); opacity: 1; }
+            100% { transform: scaleX(1); opacity: 0; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .topbar { padding: 0 20px; }
+            .hero h1 { font-size: 1.8rem; }
+            .actions { flex-direction: column; }
+            .history-item { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .history-item small { align-self: flex-end; }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles"></div>
+
+    <nav class="topbar">
+        <div class="logo">
+            <span class="neon-text-blue">LP</span><span class="neon-text-green">HASH</span>
+        </div>
+        <div class="version-badge">Algorithme : LPHash V1</div>
+    </nav>
+
+    <main class="container">
+        <section class="hero">
+            <h1>Transformez vos données en <br><span class="highlight">empreintes numériques</span> sécurisées</h1>
+            <p style="color: #aaa; margin-top: 10px;">Générez des hashes uniques avec notre algorithme propriétaire haute performance.</p>
+        </section>
+
+        <section class="generator-card">
+            <div class="input-group">
+                <label for="inputText">Données d'entrée (Texte Brut)</label>
+                <textarea id="inputText" placeholder="Entrez la chaîne de caractères à hacher ici..."></textarea>
+                <div class="char-counter">Caractères : <span id="charCount">0</span></div>
+            </div>
+
+            <div class="actions">
+                <button id="generateBtn" class="btn btn-primary">Générer le Hash</button>
+                <button id="copyBtn" class="btn btn-secondary">
+                    <svg style="width: 18px; height: 18px; vertical-align: middle; margin-right: 5px;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    Copier
+                </button>
+            </div>
+
+            <div class="result-zone" id="resultZone">
+                <div class="result-label">Empreinte LPHash (Sortie) :</div>
+                <div id="hashOutput" class="hash-display" style="color: #666;">EN ATTENTE DE DONNÉES...</div>
+                <div class="loader" id="loader"></div>
+            </div>
+        </section>
+
+        <section class="history-section">
+            <div class="history-header">
+                <h2>Historique de Session</h2>
+                <button id="clearHistory" class="btn-sm">Purger l'historique</button>
+            </div>
+            <div id="historyList" class="history-list">
+                <!-- Les entrées seront ajoutées ici via JS -->
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="toast">Empreinte copiée dans le presse-papiers !</div>
+
+    <footer>
+        <p>&copy; 2026 LPHash. Created by <span class="neon-text-green" style="font-weight: bold;">Pierre Lopoko</span>.</p>
+        <p style="font-size: 0.7rem; margin-top: 5px; color: #444;">Système de démonstration. Ne pas utiliser pour des données sensibles réelles.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputText = document.getElementById('inputText');
+            const hashOutput = document.getElementById('hashOutput');
+            const generateBtn = document.getElementById('generateBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const charCount = document.getElementById('charCount');
+            const historyList = document.getElementById('historyList');
+            const clearHistory = document.getElementById('clearHistory');
+            const toast = document.getElementById('toast');
+            const resultZone = document.getElementById('resultZone');
+
+            // --- LPHash Algorithme Personnalisé V1 ---
+            // Un algorithme simple mais donnant un résultat qui ressemble à un hash (non sécurisé cryptographiquement)
+            function lpHash(text) {
+                if (!text || text.length === 0) return null;
+                
+                let hash1 = 0x811c9dc5; // FNV offset basis
+                let hash2 = 0x12345678;
+                
+                for (let i = 0; i < text.length; i++) {
+                    const charCode = text.charCodeAt(i);
+                    // Mixage 1
+                    hash1 ^= charCode;
+                    hash1 += (hash1 << 1) + (hash1 << 4) + (hash1 << 7) + (hash1 << 8) + (hash1 << 24);
+                    // Mixage 2
+                    hash2 = ((hash2 << 5) - hash2) + charCode;
+                    hash2 = hash2 & hash2; // Convert to 32bit integer
+                }
+
+                // Formatage en hexadécimal
+                const part1 = Math.abs(hash1).toString(16).padStart(8, '0');
+                const part2 = Math.abs(hash2).toString(16).padStart(8, '0');
+                const part3 = Math.abs(hash1 ^ hash2).toString(16).padStart(8, '0');
+                const part4 = Math.abs(hash1 + hash2).toString(16).padStart(8, '0');
+                
+                // On mélange les parties pour faire un hash de 64 caractères (style SHA-256)
+                const fullHash = (part1 + part3 + part2 + part4 + part2 + part1 + part4 + part3).toUpperCase();
+                
+                return fullHash.substring(0, 64);
+            }
+
+            // --- Actions ---
+            function processHash(isManualClick = false) {
+                const text = inputText.value;
+                const result = lpHash(text);
+                
+                charCount.textContent = text.length;
+
+                if (!result) {
+                    hashOutput.textContent = "EN ATTENTE DE DONNÉES...";
+                    hashOutput.style.color = "#666";
+                    return;
+                }
+
+                // Animation de chargement
+                resultZone.classList.remove('loading');
+                // Trigger reflow to restart animation
+                void resultZone.offsetWidth;
+                resultZone.classList.add('loading');
+                
+                // Petit délai pour simuler le calcul (seulement si clic manuel pour l'effet)
+                const delay = isManualClick ? 300 : 0;
+                
+                setTimeout(() => {
+                    hashOutput.textContent = result;
+                    hashOutput.style.color = "var(--text-white)";
+                    
+                    // On ne sauvegarde dans l'historique que lors d'un clic explicite ou si le champ perd le focus, 
+                    // pour éviter de spammer l'historique à chaque frappe.
+                    if (isManualClick) {
+                        saveToHistory(result, text.substring(0, 15) + (text.length > 15 ? '...' : ''));
+                    }
+                }, delay);
+            }
+
+            // Sauvegarde en LocalStorage
+            function saveToHistory(hash, preview) {
+                let history = JSON.parse(localStorage.getItem('lphash_history_v1') || '[]');
+                
+                // Éviter les doublons successifs exacts
+                if (history.length === 0 || history[0].hash !== hash) {
+                    history.unshift({ hash: hash, preview: preview, time: new Date().toLocaleTimeString() });
+                    history = history.slice(0, 8); // Garder les 8 derniers
+                    localStorage.setItem('lphash_history_v1', JSON.stringify(history));
+                    renderHistory();
+                }
+            }
+
+            function renderHistory() {
+                const history = JSON.parse(localStorage.getItem('lphash_history_v1') || '[]');
+                
+                if (history.length === 0) {
+                    historyList.innerHTML = '<div style="color: #666; font-style: italic; text-align: center; padding: 20px;">Aucun hash récent généré.</div>';
+                    return;
+                }
+
+                historyList.innerHTML = history.map(h => `
+                    <div class="history-item">
+                        <div style="flex: 1; overflow: hidden;">
+                            <div style="color: #888; font-size: 0.8rem; margin-bottom: 4px;">Entrée : <span style="color: var(--text-white)">${escapeHTML(h.preview)}</span></div>
+                            <div style="color: var(--neon-green); font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${h.hash}</div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 5px;">
+                            <small style="color: #666; font-size: 0.7rem;">${h.time}</small>
+                            <small style="color: var(--neon-blue); font-weight: bold; font-size: 0.75rem;">VALIDE</small>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            // Éviter les failles XSS basiques dans l'affichage de l'historique
+            function escapeHTML(str) {
+                return str.replace(/[&<>'"]/g, 
+                    tag => ({
+                        '&': '&amp;',
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        "'": '&#39;',
+                        '"': '&quot;'
+                    }[tag])
+                );
+            }
+
+            // --- Listeners ---
+            
+            // Génération en temps réel (sans sauvegarde historique)
+            inputText.addEventListener('input', () => {
+                processHash(false);
+            });
+
+            // Génération manuelle (avec sauvegarde historique)
+            generateBtn.addEventListener('click', () => {
+                processHash(true);
+            });
+
+            copyBtn.addEventListener('click', () => {
+                const textToCopy = hashOutput.textContent;
+                if (textToCopy && textToCopy !== "EN ATTENTE DE DONNÉES...") {
+                    // Fallback try-catch pour l'API clipboard
+                    try {
+                        navigator.clipboard.writeText(textToCopy).then(() => {
+                            showToast();
+                        });
+                    } catch (err) {
+                        // Ancienne méthode si l'API n'est pas dispo
+                        const textArea = document.createElement("textarea");
+                        textArea.value = textToCopy;
+                        document.body.appendChild(textArea);
+                        textArea.select();
+                        document.execCommand("Copy");
+                        textArea.remove();
+                        showToast();
+                    }
+                }
+            });
+
+            clearHistory.addEventListener('click', () => {
+                localStorage.removeItem('lphash_history_v1');
+                renderHistory();
+            });
+
+            function showToast() {
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 3000);
+            }
+
+            // Initialisation
+            renderHistory();
+            
+            // Si le champ texte a déjà du contenu (ex: retour en arrière du navigateur), on met à jour
+            if(inputText.value) {
+                processHash(false);
+            }
+        });
+    </script>
+</body>
+</html>
